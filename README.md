@@ -16,6 +16,26 @@ Then install the plugin.
 
 ## Configuration
 
+### Autoconfig
+
+This plugin comes with a few pre-configured devices located in the `config` directory.  If one of those devices is found, it will automatically be configured to use.
+
+When there is no configuration given, this will look for the file `/etc/OpenVoiceOS/i2c_platform` which is created when using [ovos-i2csound](https://github.com/OpenVoiceOS/ovos-i2csound).
+
+If `ovos-i2csound` is not being used, or you would like to override the results, a file can be defined in config.
+
+You can add any config for any device that you may want to use by creating a file in one of two places
+
+`/usr/local/share/OpenVoiceOS/hotkey_devices`
+
+`~/.local/share/OpenVoiceOS/hotkey_devices`
+
+**NOTE** you do not need to add the plugin name when you create a separate file.
+
+To turn autoconfiguration off, set `"autoconfigure": false` in the plugin config.
+
+### Manual configuration
+
 Add a bus message and a key combo under `"key_down"` or `"key_up"`.
 
 Use `"key_down"` to react when a key is pressed. Use `"key_up"` to react when a key is released.

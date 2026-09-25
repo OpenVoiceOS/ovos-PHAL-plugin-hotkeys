@@ -21,7 +21,8 @@ classifiers = [
     "Programming Language :: Python :: 3"
 ]
 dependencies = [
-    "ovos-plugin-manager>=2.1.0,<3.0.0"
+    "ovos-plugin-manager>=2.1.0,<3.0.0",
+    "ovos-i2c-detection>=0.0.0a5"
 ]
 
 [project.urls]
