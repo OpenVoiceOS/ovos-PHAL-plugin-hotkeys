@@ -11,6 +11,7 @@
 # limitations under the License.
 #
 import json
+from functools import cached_property
 from ovos_bus_client.message import Message
 from ovos_plugin_manager.phal import PHALPlugin
 from ovos_utils.log import LOG
@@ -25,8 +26,12 @@ class HotKeysPlugin(PHALPlugin):
 
     def __init__(self, bus=None, config=None):
         super().__init__(bus=bus, name="ovos-PHAL-plugin-hotkeys", config=config)
-        self.mappings = resolve_mappings(self.config)
         self.register_callbacks()
+
+    @cached_property
+    def mappings(self):
+        # PHALPlugin.__init__ starts run() before this __init__ continues
+        return resolve_mappings(self.config)
 
     def register_callbacks(self):
         """combos are registered independently
