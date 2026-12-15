@@ -1,5 +1,8 @@
 import io
 import struct
+import time
+
+from ovos_phal_plugin_hotkeys import switches
 
 from ovos_phal_plugin_hotkeys.switches import (
     EV_SW, EVENT_FORMAT, SwitchWatcher, eviocgsw, find_switch_devices, read_switch_states)
@@ -83,4 +86,22 @@ def test_event_stream_ignores_keys_and_other_switches():
 def test_unmapped_edge_emits_nothing():
     watcher, out = make_watcher(off={})
     watcher.read_events(io.BytesIO(ev(EV_SW, 14, 0)))
+    assert out == []
+
+
+def test_start_emits_initial_state_then_events(tmp_path, monkeypatch):
+    device = tmp_path / "event1"
+    device.write_bytes(ev(EV_SW, 14, 0) + ev(EV_SW, 14, 1))
+    monkeypatch.setattr(switches, "find_switch_devices", lambda codes, proc: [str(device)])
+    watcher, out = make_watcher(fake_ioctl([14]))
+    watcher.start()
+    deadline = time.monotonic() + 2
+    while len(out) < 3 and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert out == ["mute", "unmute", "mute"]
+
+
+def test_start_without_proc_file_emits_nothing(tmp_path):
+    watcher, out = make_watcher(fake_ioctl([14]))
+    watcher.start(str(tmp_path / "missing"))
     assert out == []

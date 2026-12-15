@@ -69,5 +69,8 @@ def test_mark2_preset_handles_both_overlays():
 
 
 def test_explicit_switch_entry_wins_over_the_key_bridge():
-    config = {"key_down": {"mycroft.mic.mute": 248}, "switch_on": {"my.mute": 14}}
-    assert resolve_mappings(config)["switch_on"] == {"my.mute": 14}
+    config = {"key_down": {"mycroft.mic.mute": 248}, "key_up": {"mycroft.mic.unmute": 248},
+              "switch_on": {"my.mute": 14}}
+    merged = resolve_mappings(config)
+    assert merged["switch_on"] == {"my.mute": 14}
+    assert merged["switch_off"] == {}

@@ -49,11 +49,11 @@ def resolve_mappings(config):
         merged[section].update(user)
     # A mute switch is the key KEY_MICMUTE in older overlays and the switch SW_MUTE_DEVICE in
     # newer ones. A config that maps both the press and the release of key 248 describes a
-    # switch, so it also maps SW_MUTE_DEVICE and an old config keeps working.
+    # switch, so it also maps SW_MUTE_DEVICE, unless a switch section already maps it.
     down = [m for m, k in merged["key_down"].items() if k == KEY_MICMUTE]
     up = [m for m, k in merged["key_up"].items() if k == KEY_MICMUTE]
-    if down and up:
-        for section, msgs in (("switch_on", down), ("switch_off", up)):
-            if SW_MUTE_DEVICE not in merged[section].values():
-                merged[section].update({m: SW_MUTE_DEVICE for m in msgs})
+    switch_mapped = any(SW_MUTE_DEVICE in merged[s].values() for s in ("switch_on", "switch_off"))
+    if down and up and not switch_mapped:
+        merged["switch_on"].update({m: SW_MUTE_DEVICE for m in down})
+        merged["switch_off"].update({m: SW_MUTE_DEVICE for m in up})
     return merged

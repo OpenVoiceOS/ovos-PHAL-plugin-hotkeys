@@ -71,7 +71,11 @@ class SwitchWatcher:
     def read_events(self, f):
         """Handle events until the stream ends."""
         while True:
-            data = f.read(EVENT_SIZE)
+            try:
+                data = f.read(EVENT_SIZE)
+            except OSError as e:
+                LOG.error(f"switch device lost: {e}")
+                return
             if len(data) < EVENT_SIZE:
                 return
             _, _, ev_type, code, value = struct.unpack(EVENT_FORMAT, data)
@@ -86,7 +90,12 @@ class SwitchWatcher:
     def start(self, proc_path=PROC_DEVICES):
         if not self.messages:
             return
-        for path in find_switch_devices(list(self.messages), proc_path):
+        try:
+            paths = find_switch_devices(list(self.messages), proc_path)
+        except OSError as e:
+            LOG.error(f"cannot list input devices: {e}")
+            return
+        for path in paths:
             try:
                 self.watch(path)
             except OSError as e:

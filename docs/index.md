@@ -35,7 +35,9 @@ A key is a scan code (integer) or a combination (string, for example `"shift+m"`
 
 A user entry replaces a preset entry when both use the same message, or when both use the same key or switch code.
 
-The VocalFusionDriver overlays report the Mark II mute switch as the key `KEY_MICMUTE` (248). The mycroft-sj201-dkms overlays report it as the switch `SW_MUTE_DEVICE` (14). When a config maps key 248 under both `key_down` and `key_up`, the plugin also maps switch 14 to the same messages, unless the config maps switch 14 itself. A Mark II config from ovos-installer thus works with both overlays. The `mark2` preset maps both.
+The presets send the canonical message `ovos.mic.listen`. The plugin requires `ovos-bus-client` 2.8.3a1 or later, which also sends the legacy message `mycroft.mic.listen` for each canonical message, so a listener that knows only the legacy message also starts to listen.
+
+The VocalFusionDriver overlays report the Mark II mute switch as the key `KEY_MICMUTE` (248). The mycroft-sj201-dkms overlays report it as the switch `SW_MUTE_DEVICE` (14). When a config maps key 248 under both `key_down` and `key_up`, the plugin also maps switch 14 to the same messages, unless `switch_on` or `switch_off` maps switch 14. A Mark II config from ovos-installer thus works with both overlays. The `mark2` preset maps both.
 
 ```json
 "PHAL": {
@@ -55,7 +57,7 @@ The VocalFusionDriver overlays report the Mark II mute switch as the key `KEY_MI
 
 The plugin finds every input device whose capability bitmap in `/proc/bus/input/devices` (`B: SW=`) contains a configured switch code. For each device it:
 
-1. Reads the current switch state with the `EVIOCGSW` ioctl and sends the matching message once. OVOS learns the position of the switch even when the switch moved while OVOS was down.
+1. Reads the current switch state with the `EVIOCGSW` ioctl and sends the matching message once, when the plugin starts. A service that subscribes after that message does not get it.
 2. Sends a message for every later change.
 
 The plugin reads the device with `struct` only. It needs no extra package.
@@ -83,4 +85,4 @@ Use the `scan_code` integer in the configuration. Some devices send wrong codes.
 ## Drivers
 
 - Mark II: [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms). Buttons are keys. The mute slide switch is `SW_MUTE_DEVICE`; value 1 means muted.
-- Mark 1: [mycroft-mark1-dkms](https://github.com/OpenVoiceOS/mycroft-mark1-dkms). The knob click is `KEY_VOICECOMMAND`, the knob turn is volume, and a tap is `KEY_MICMUTE`.
+- Mark 1: [mycroft-mark1-dkms](https://github.com/OpenVoiceOS/mycroft-mark1-dkms). The knob click is `KEY_VOICECOMMAND`, the knob turn is `KEY_VOLUMEUP` or `KEY_VOLUMEDOWN`, and a hold of 3 seconds is `KEY_MICMUTE` (thalovant firmware only). Drivers before these codes send `BTN_0` and `REL_DIAL`. The `mark1` preset does not map them.
