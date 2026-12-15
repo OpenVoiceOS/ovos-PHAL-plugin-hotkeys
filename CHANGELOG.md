@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0a1](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/tree/0.2.0a1) (2026-12-15)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.3a2...0.2.0a1)
+
+**Merged pull requests:**
+
+- feat: switch events, board presets and canonical listen topic [\#24](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a2](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/tree/0.1.3a2) (2026-07-31)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.3a1...0.1.3a2)
@@ -30,20 +38,20 @@
 
 ## [V](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/tree/V) (2025-12-19)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.2a2...V)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.2a3...V)
 
 **Merged pull requests:**
 
 - Update pilosus/action-pip-license-checker action to v3 [\#17](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/pull/17) ([renovate[bot]](https://github.com/apps/renovate))
 - Update dependency python to 3.14 [\#10](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/pull/10) ([renovate[bot]](https://github.com/apps/renovate))
 
-## [0.1.2a2](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/tree/0.1.2a2) (2025-12-19)
-
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.2a3...0.1.2a2)
-
 ## [0.1.2a3](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/tree/0.1.2a3) (2025-12-19)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.2a1...0.1.2a3)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.2a2...0.1.2a3)
+
+## [0.1.2a2](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/tree/0.1.2a2) (2025-12-19)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-hotkeys/compare/0.1.2a1...0.1.2a2)
 
 **Merged pull requests:**
 
