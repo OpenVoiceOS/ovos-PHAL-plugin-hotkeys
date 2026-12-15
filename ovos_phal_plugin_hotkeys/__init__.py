@@ -11,11 +11,14 @@
 # limitations under the License.
 #
 import json
+from functools import cached_property
 from ovos_bus_client.message import Message
 from ovos_plugin_manager.phal import PHALPlugin
 from ovos_utils.log import LOG
 
 import ovos_phal_plugin_hotkeys.keyboard as keyboard
+from ovos_phal_plugin_hotkeys.boards import resolve_mappings
+from ovos_phal_plugin_hotkeys.switches import SwitchWatcher
 
 
 class HotKeysPlugin(PHALPlugin):
@@ -25,10 +28,15 @@ class HotKeysPlugin(PHALPlugin):
         super().__init__(bus=bus, name="ovos-PHAL-plugin-hotkeys", config=config)
         self.register_callbacks()
 
+    @cached_property
+    def mappings(self):
+        # PHALPlugin.__init__ starts run() before this __init__ continues
+        return resolve_mappings(self.config)
+
     def register_callbacks(self):
         """combos are registered independently
         NOTE: same combo can only have 1 callback (up or down)"""
-        for msg_type, key in self.config.get("key_down", {}).items():
+        for msg_type, key in self.mappings["key_down"].items():
             if isinstance(key, int):
                 continue
 
@@ -38,7 +46,7 @@ class HotKeysPlugin(PHALPlugin):
 
             keyboard.add_hotkey(key, do_emit)
 
-        for msg_type, key in self.config.get("key_up", {}).items():
+        for msg_type, key in self.mappings["key_up"].items():
             if isinstance(key, int):
                 continue
 
@@ -50,6 +58,8 @@ class HotKeysPlugin(PHALPlugin):
 
     def run(self):
         self._running = True
+        SwitchWatcher(self.mappings["switch_on"], self.mappings["switch_off"],
+                      lambda m: self.bus.emit(Message(m))).start()
 
         while self._running:
             # Wait for the next event.
@@ -58,13 +68,13 @@ class HotKeysPlugin(PHALPlugin):
             scan_code = ev["scan_code"]
 
             if event.event_type == keyboard.KEY_DOWN:
-                for msg_type, k in self.config.get("key_down", {}).items():
+                for msg_type, k in self.mappings["key_down"].items():
                     if scan_code == k:
                         LOG.info(f"hotkey down {scan_code} -> {msg_type}")
                         self.bus.emit(Message(msg_type))
 
             if event.event_type == keyboard.KEY_UP:
-                for msg_type, k in self.config.get("key_up", {}).items():
+                for msg_type, k in self.mappings["key_up"].items():
                     if scan_code == k:
                         LOG.info(f"hotkey up {scan_code} -> {msg_type}")
                         self.bus.emit(Message(msg_type))

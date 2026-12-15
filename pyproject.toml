@@ -21,7 +21,9 @@ classifiers = [
     "Programming Language :: Python :: 3"
 ]
 dependencies = [
-    "ovos-plugin-manager>=2.1.0,<3.0.0"
+    "ovos-plugin-manager>=2.1.0,<4.0.0",
+    # sends a legacy twin of each canonical message, so ovos.mic.listen reaches older listeners
+    "ovos-bus-client>=2.8.3a1"
 ]
 
 [project.urls]
