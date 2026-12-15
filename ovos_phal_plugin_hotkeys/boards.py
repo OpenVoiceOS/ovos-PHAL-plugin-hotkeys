@@ -1,12 +1,18 @@
 """Built-in button mappings per board."""
 
+KEY_MICMUTE = 248
+SW_MUTE_DEVICE = 14
+
 BOARDS = {
     "mark2": {
         "key_down": {
             "ovos.mic.listen": 582,
             "mycroft.volume.increase": 115,
             "mycroft.volume.decrease": 114,
+            # the VocalFusionDriver overlays report the mute switch as a key
+            "mycroft.mic.mute": KEY_MICMUTE,
         },
+        "key_up": {"mycroft.mic.unmute": KEY_MICMUTE},
         "switch_on": {"mycroft.mic.mute": 14},
         "switch_off": {"mycroft.mic.unmute": 14},
     },
@@ -41,4 +47,13 @@ def resolve_mappings(config):
             msg: key for msg, key in preset.get(section, {}).items()
             if msg not in user and key not in user.values()}
         merged[section].update(user)
+    # A mute switch is the key KEY_MICMUTE in older overlays and the switch SW_MUTE_DEVICE in
+    # newer ones. A config that maps both the press and the release of key 248 describes a
+    # switch, so it also maps SW_MUTE_DEVICE and an old config keeps working.
+    down = [m for m, k in merged["key_down"].items() if k == KEY_MICMUTE]
+    up = [m for m, k in merged["key_up"].items() if k == KEY_MICMUTE]
+    if down and up:
+        for section, msgs in (("switch_on", down), ("switch_off", up)):
+            if SW_MUTE_DEVICE not in merged[section].values():
+                merged[section].update({m: SW_MUTE_DEVICE for m in msgs})
     return merged

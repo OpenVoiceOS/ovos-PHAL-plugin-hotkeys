@@ -8,7 +8,7 @@ Set `board` to load a built-in mapping. Entries that you set yourself override t
 
 | Board | Input device | Key 582 (button) | Key 115 / 114 | Key 248 | Switch 14 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `mark2` | `soc:sj201_buttons` | `ovos.mic.listen` | `mycroft.volume.increase` / `mycroft.volume.decrease` | none | on: `mycroft.mic.mute`, off: `mycroft.mic.unmute` |
+| `mark2` | `soc:sj201_buttons` | `ovos.mic.listen` | `mycroft.volume.increase` / `mycroft.volume.decrease` | down: `mycroft.mic.mute`, up: `mycroft.mic.unmute` | on: `mycroft.mic.mute`, off: `mycroft.mic.unmute` |
 | `mark1` | `Mycroft Mark 1 faceplate` | `ovos.mic.listen` | `mycroft.volume.increase` / `mycroft.volume.decrease` | `mycroft.mic.mute.toggle` | none |
 | `respeaker` | 2-mic HAT driver | `ovos.mic.listen` | none | none | none |
 | `aiy` | AIY voice bonnet | `ovos.mic.listen` | none | none | none |
@@ -34,6 +34,8 @@ An unknown `board` value raises an error at start.
 A key is a scan code (integer) or a combination (string, for example `"shift+m"`). A switch code is an integer from `linux/input-event-codes.h`. `SW_MUTE_DEVICE` is 14.
 
 A user entry replaces a preset entry when both use the same message, or when both use the same key or switch code.
+
+The VocalFusionDriver overlays report the Mark II mute switch as the key `KEY_MICMUTE` (248). The mycroft-sj201-dkms overlays report it as the switch `SW_MUTE_DEVICE` (14). When a config maps key 248 under both `key_down` and `key_up`, the plugin also maps switch 14 to the same messages, unless the config maps switch 14 itself. A Mark II config from ovos-installer thus works with both overlays. The `mark2` preset maps both.
 
 ```json
 "PHAL": {
