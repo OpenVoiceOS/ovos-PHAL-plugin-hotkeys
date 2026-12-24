@@ -40,4 +40,8 @@ python3 docs/check_examples.py
 ## Documentation
 
 A change to `BOARDS`, to a config key or to a log message needs the matching change in `docs/` or the README.
-`docs/check_examples.py` fails until the two agree.
+`docs/check_examples.py` fails when the preset entries, the preset message names or the config keys and defaults differ from the code.
+It fails when a configuration block has an unknown plugin name, config key or board.
+It fails when no message in the code starts with the text of a log table row.
+It does not find a log message that the pages do not list.
+It does not check the `debug` log line in `docs/configuration.md`.
