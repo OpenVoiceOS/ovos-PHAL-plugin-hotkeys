@@ -52,7 +52,7 @@ Without it, the service prints a warning.
 | `cannot list input devices: <error>` | The plugin cannot read `/proc/bus/input/devices`. |
 | `switch device lost: <error>` | A switch device stopped. Restart the service. |
 | `[WARNING] xmodmap not available!` | Key strings do not work. Key codes and switches work. |
-| `Failed to create a device file using` | The plugin cannot write to `/dev/uinput`. Keys and switches still work. |
+| `Failed to create a device file using` | The plugin cannot write to `/dev/uinput`. Keys and switches still work. This text is a Python warning on standard error, not an entry of the OVOS log. |
 
 ---
 [← Prev](boards.md) · [Home](index.md)

@@ -48,7 +48,8 @@ No preset maps `KEY_POWER` (116), `KEY_RESTART` (408) or `KEY_WPS_BUTTON` (529).
 
 ## Mark II
 
-[mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms) reports the buttons as keys.
+The device tree overlays of [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms) connect the buttons and the mute slide switch to the kernel `gpio-keys` driver.
+That driver reports the buttons as keys.
 It reports the mute slide switch as the switch `SW_MUTE_DEVICE`, and value 1 means muted.
 The VocalFusionDriver overlays report the same slide switch as the key `KEY_MICMUTE`.
 The `mark2` preset maps both forms.

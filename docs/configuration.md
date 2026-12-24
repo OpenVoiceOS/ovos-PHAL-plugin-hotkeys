@@ -63,6 +63,7 @@ A `key_down` or `key_up` value can also be a string, such as `"m"` or `"shift+m"
 The plugin gets the key names from the command `xmodmap -pke`.
 Thus a key string needs the `xmodmap` command and an X display that the service can reach.
 Without them, or with an unknown name, the plugin raises `ValueError` at start, and `ovos-PHAL` logs that the plugin failed to load.
+A key string that has only the names `ctrl`, `alt`, `shift` or `windows` raises no error in this case, and it sends no message.
 
 A key string in `key_down` sends its message when its keys are down and no other key is held.
 

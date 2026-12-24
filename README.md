@@ -86,7 +86,7 @@ Key code 164 is `KEY_PLAYPAUSE`.
 ## Credits
 
 - `ovos_phal_plugin_hotkeys/keyboard/` is a modified copy of [boppreh/keyboard](https://github.com/boppreh/keyboard), under the MIT license.
-- [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms) is the Mark II button and mute switch driver.
+- [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms) supplies the device tree overlays for the Mark II buttons and mute switch.
 
 ## License
 

@@ -19,14 +19,14 @@ It turns Linux key and switch events into OpenVoiceOS bus messages.
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python --prerelease=allow -e . pytest
+uv pip install --python .venv/bin/python --prerelease=allow -e . pytest ruff==0.15.22
 .venv/bin/pytest tests/
-ruff check . --exclude _gh_automations
+.venv/bin/ruff check . --exclude _gh_automations
 python3 docs/check_examples.py
 ```
 
 - `.github/workflows/build-tests.yml` builds and installs the package. It sets no `test_path`, so CI runs no test. Run the tests locally.
-- `.github/workflows/lint.yml` runs `ruff check`.
+- `.github/workflows/lint.yml` runs `ruff check`. The shared workflow in `OpenVoiceOS/gh-automations` pins the `ruff` release. The command above installs that release.
 - `.github/workflows/opm-check.yml` checks the plugin entry point.
 - `license_check.yml`, `pip_audit.yml` and `repo-health.yml` check licenses, known vulnerabilities and required files.
 
