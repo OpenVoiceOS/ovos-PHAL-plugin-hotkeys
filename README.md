@@ -1,85 +1,93 @@
-## Hotkeys PHAL plugin
+# ovos-PHAL-plugin-hotkeys
 
-plugin for Keyboard hotkeys, define key combos to trigger bus events
+<!-- agent-hint
+covers: what the plugin does, install, permissions, configuration keys, one example
+source: ovos_phal_plugin_hotkeys/__init__.py, ovos_phal_plugin_hotkeys/boards.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
+
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) PHAL plugin sends a bus message when you press a key or move a hardware switch.
+Use it for the buttons of a device or for the keys of a keyboard.
+It reads Linux input devices, so it needs Linux.
 
 ## Install
 
-you need to add your user to the `tty` and `input` groups
+```bash
+uv pip install --prerelease=allow ovos-PHAL-plugin-hotkeys
+```
 
-`sudo usermod -a -G tty,input $USER`
+Run this command in the environment of the [ovos-PHAL](https://github.com/OpenVoiceOS/ovos-PHAL) service, then restart the service.
+`--prerelease=allow` is necessary because the first version with board presets and switches is the prerelease `0.2.0a1`.
 
-more info in [this issue](https://github.com/boppreh/keyboard/issues/312)
+The user that runs the service must have read access to `/dev/input/event*`.
+The `input` group usually gives this access:
 
-Then install the plugin
+```bash
+sudo usermod -a -G input $USER
+```
 
-`pip install ovos-PHAL-plugin-hotkeys`
+Log in again after this command.
 
 ## Configuration
 
-Add any bus message + key combo under `"key_down"` and  `"key_up"`
-
-You may want to react when a key is pressed, or when a key is released
-
-A complete example based on events from a generic G20 USB remote
+`ovos-PHAL` loads the plugin when the plugin is installed.
+With no `board` and no mapping, the plugin sends no message.
+Put the settings in `mycroft.conf`:
 
 ```json
- "PHAL": {
+{
+  "PHAL": {
     "ovos-PHAL-plugin-hotkeys": {
-        "debug": false,
-        "key_down": {
-            "mycroft.mic.listen": 582,
-            "mycroft.mic.mute.toggle": 190,
-            "mycroft.mic.mute": "shift+m",
-            "mycroft.mic.unmute": "shift+u",
-            "mycroft.volume.increase": 115,
-            "mycroft.volume.decrease": 114,
-            "mycroft.volume.mute.toggle": 113,
-            "mycroft.volume.mute": "ctrl+shift+m",
-            "mycroft.volume.unmute": "ctrl+shift+u",
-            "homescreen.manager.show_active": 144,
-            "ovos.common_play.play_pause": 164
-       }
+      "board": "mark2"
     }
+  }
 }
 ```
 
-For the Mark2 drivers you can find the emitted key events in  the [sj201-buttons-overlay.dts](https://github.com/OpenVoiceOS/VocalFusionDriver/blob/main/sj201-buttons-overlay.dts#L18) file
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `board` | not set | Loads a preset: `mark2`, `mark1`, `respeaker` or `aiy`. |
+| `key_down` | `{}` | Maps a bus message to a key. The plugin sends it when the key goes down. |
+| `key_up` | `{}` | Maps a bus message to a key. The plugin sends it when the key goes up. |
+| `switch_on` | `{}` | Maps a bus message to a switch code. The plugin sends it when the switch value is 1. |
+| `switch_off` | `{}` | Maps a bus message to a switch code. The plugin sends it when the switch value is 0. |
+| `debug` | not set | When true, the plugin writes each key event to the log. |
+| `enabled` | `true` | When `false`, `ovos-PHAL` does not load the plugin. |
+
+## Example
+
+This configuration keeps the Mark II preset and adds a play/pause key.
+Key code 164 is `KEY_PLAYPAUSE`.
 
 ```json
- "PHAL": {
+{
+  "PHAL": {
     "ovos-PHAL-plugin-hotkeys": {
-        "key_down": {
-            "mycroft.mic.listen": 582,
-            "mycroft.mic.mute": 248,
-            "mycroft.volume.increase": 115,
-            "mycroft.volume.decrease": 114
-       },
-        "key_up": {
-            "mycroft.mic.unmute": 248
-       }
+      "board": "mark2",
+      "key_down": {
+        "ovos.common_play.play_pause": 164
+      }
     }
+  }
 }
 ```
-> gpios 22-24 are the momentary switches; 25 is MuteMic SW connected to 3.3v or GND
 
+## Documentation
 
-## Finding keys
-
-A list of valid key scancodes can be found [here](http://wiki.linuxcnc.org/cgi-bin/wiki.pl?Scancodes)
-
-Some key presses might not be correctly detected and show up as "unknown", some devices might also emit the wrong keycodes
-
-In this case you can enable the `debug` flag in the config, then check the logs
-
-```commandline
-DEBUG {"event_type": "down", "scan_code": 57, "name": "space", "time": 1711050758.24674, "device": "/dev/input/event4", "is_keypad": false, "modifiers": []}
-DEBUG {"event_type": "down", "scan_code": 24, "name": "o", "time": 1711050758.510758, "device": "/dev/input/event4", "is_keypad": false, "modifiers": []}
-DEBUG {"event_type": "down", "scan_code": 115, "name": "unknown", "time": 1711050858.940323, "device": "/dev/input/event3", "is_keypad": false, "modifiers": []}
-DEBUG {"event_type": "down", "scan_code": 114, "name": "unknown", "time": 1711050864.262953, "device": "/dev/input/event3", "is_keypad": false, "modifiers": []}
-```
-
-You can then use the `scan_code` integer in your config instead of `name` string
+| Page | What you get there |
+| :--- | :--- |
+| [Configuration](docs/configuration.md) | Key codes, key strings, override rules, messages, and how to find a code. |
+| [Boards](docs/boards.md) | Each preset entry, and the drivers of the Mark II and the Mark 1. |
+| [Input devices](docs/input-devices.md) | Which devices the plugin reads, how switches work, and what the log says. |
+| [PHAL in the OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/phal/) | The PHAL service and how it loads plugins. |
 
 ## Credits
 
-- keyboard handling taken from [boppreh/keyboard](https://github.com/boppreh/keyboard) package
+- `ovos_phal_plugin_hotkeys/keyboard/` is a modified copy of [boppreh/keyboard](https://github.com/boppreh/keyboard), under the MIT license.
+- [mycroft-sj201-dkms](https://github.com/OpenVoiceOS/mycroft-sj201-dkms) supplies the device tree overlays for the Mark II buttons and mute switch.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
